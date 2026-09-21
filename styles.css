@@ -144,3 +144,114 @@ a { color: inherit; }
   background: linear-gradient(90deg, currentColor 50%, transparent 50%);
   border: 2px solid currentColor;
 }
+
+/* ── Contact: reader postcard and bonus card ───────────────────────── */
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr); gap: 64px; align-items: center; }
+.contact-copy .lede { margin: 18px 0 22px; max-width: 34ch; }
+.cta {
+  display: inline-flex; align-items: center;
+  padding: 14px 22px; margin-bottom: 40px;
+  background: var(--print); color: var(--paper);
+  font: 400 var(--t-4) / 1 var(--font-display);
+  text-decoration: none;
+}
+.cta:hover, .cta:focus-visible { box-shadow: 6px 6px 0 var(--plate-2); }
+.postcard {
+  position: relative;
+  width: min(100%, 620px); aspect-ratio: 148 / 100;
+  background: var(--paper);
+  border: 2px solid var(--print);
+  box-shadow: 10px 10px 0 var(--print);
+  transform: rotate(-2deg);
+  padding: 24px 30px;
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; gap: 14px 24px;
+}
+.zip { grid-column: 2; justify-self: end; display: flex; gap: 5px; margin: 0; }
+.zip span {
+  width: 30px; height: 40px; display: grid; place-items: center;
+  border: 2px solid var(--plate-2);
+  font: 400 1.25rem / 1 var(--font-display); color: var(--print);
+}
+.zip span:nth-child(3) { margin-right: 8px; }
+.stamp-box {
+  grid-column: 1; grid-row: 1; width: 110px;
+  padding: 7px; background: var(--paper);
+  border: 2px dashed color-mix(in srgb, var(--print) 60%, transparent);
+}
+/* Sized to the artwork's own 800 × 1325 so the whole image prints. */
+.stamp-box .ht { width: 100%; aspect-ratio: 800 / 1325; --img: url("assets/Connect_corrupt.png"); --pos: center; --size: 100% 100%; --cell: 4px; --lift: 1.6; }
+.address { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; align-self: end; }
+.address li {
+  display: grid; grid-template-columns: 6.5rem 1fr; align-items: baseline;
+  border-bottom: 2px solid color-mix(in srgb, var(--print) 45%, transparent);
+  padding: 10px 0 6px;
+}
+.address span { font: 700 var(--t-cap) / 1 var(--font-text); }
+.address a { font: 400 1.25rem / 1.2 var(--font-display); text-decoration: none; overflow-wrap: anywhere; }
+.address a:hover, .address a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.bonus { display: grid; justify-items: center; }
+
+.card {
+  /* The bonus card always prints on the opposite plate to its page. */
+  --paper: var(--ink); --print: var(--stock);
+  --ht-tint-blend: darken; --ht-group-blend: screen; --plate-blend: screen;
+  --plate-1: rgb(255 0 64); --plate-2: rgb(0 90 255);
+  /* Rest pose; the script steers --rx/--ry toward the cursor. */
+  --rx: 5deg; --ry: -14deg; --gx: 30%; --gy: 20%; --sx: 0%;
+  position: relative; width: 440px; aspect-ratio: 63 / 88;
+  border-radius: 14px; padding: 12px;
+  background: var(--paper); color: var(--print);
+  transform: perspective(900px) rotateY(var(--ry)) rotateX(var(--rx)) rotate(2.5deg);
+  box-shadow: -14px 18px 0 color-mix(in srgb, var(--ink) 22%, transparent);
+  isolation: isolate; overflow: hidden;
+  will-change: transform;
+}
+:root.dark .card {
+  --paper: var(--stock); --print: var(--ink);
+  --ht-tint-blend: lighten; --ht-group-blend: multiply; --plate-blend: multiply;
+  --plate-1: #00aeef; --plate-2: #ec008c;
+  box-shadow: -14px 18px 0 color-mix(in srgb, var(--stock) 18%, transparent);
+}
+.card::after {
+  /* Foil sheen: the one iridescent surface on the site. The card's tilt
+     slides it across, so it only moves when the card does. */
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(112deg, transparent 43%, rgb(255 0 140 / 0.22) 47%, rgb(0 230 255 / 0.22) 50%, rgb(255 240 0 / 0.2) 53%, transparent 57%)
+    calc(50% + var(--sx)) 50% / 300% 100% no-repeat;
+  mix-blend-mode: screen;
+}
+.card::before {
+  /* Glare: a soft hotspot that sits where the light hits, opposite the tilt. */
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / 0.28), transparent 45%);
+  mix-blend-mode: overlay;
+}
+.card-inner { position: relative; height: 100%; border: 2px solid var(--print); border-radius: 8px; padding: 14px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; }
+.card-kind { display: flex; justify-content: space-between; font: 700 0.75rem / 1 var(--font-text); }
+.card .misreg { font: 400 2.1rem / 0.95 var(--font-display); --mr: 2.5px; margin: 0; white-space: nowrap; }
+.card .ht { position: relative; border: 2px solid var(--print); --img: url("assets/Profile_Photo.png"); --pos: 50% 90%; --size: 100% auto; --cell: 5px; --lift: 1.4; }
+.card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 0.8125rem; line-height: 1.3; }
+.card dt { font-weight: 700; }
+.card dd { margin: 0; }
+
+/* ── Mobile: one vertical strip ────────────────────────────────────── */
+@media (max-width: 767px) {
+  :root { --t-1: 3rem; --t-2: 2.25rem; --t-3: 1.75rem; --t-4: 1.25rem; }
+  .page { padding: 64px 20px 64px; }
+  .plate-switch { top: 12px; right: 12px; padding: 0.55em; }
+  .plate-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .contact { grid-template-columns: 1fr; gap: 48px; }
+  .postcard { padding: 16px; transform: rotate(-1.2deg); aspect-ratio: auto; gap: 12px; }
+  .zip span { width: 22px; height: 30px; font-size: 0.9375rem; }
+  .zip span:nth-child(3) { margin-right: 4px; }
+  .stamp-box { width: 80px; padding: 5px; }
+  .address li { grid-template-columns: 1fr; gap: 4px; }
+  .address a { font-size: 1.0625rem; }
+  .card { width: 290px; }
+  .card .misreg { font-size: 1.45rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .misreg { --mr: 2px; }
+}
