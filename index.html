@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write in: Devansh Sharma</title>
+<meta name="description" content="Contact Devansh Sharma: email, website, GitHub, LinkedIn and résumé.">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<button class="plate-switch" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Negative print</span></button>
+
+<!-- Contact: the reader postcard, with the bonus card tucked in. -->
+<main class="page ch-connect contact" id="contact" aria-labelledby="contact-h">
+  <div class="contact-copy">
+    <h1 class="display h1" id="contact-h">Write in</h1>
+    <p class="lede">Hiring, a project, or a film for my watch list. Every address is on the postcard.</p>
+    <a class="cta" href="mailto:sharmadevansh795@gmail.com">Send an email</a>
+    <div class="postcard">
+      <div class="stamp-box" aria-hidden="true"><div class="ht"><div class="ht-img"></div></div></div>
+      <p class="zip" aria-hidden="true"><span>D</span><span>E</span><span>V</span><span>A</span><span>N</span><span>S</span><span>H</span></p>
+      <ul class="address">
+        <li><span>Email</span><a href="mailto:sharmadevansh795@gmail.com">sharmadevansh795@gmail.com</a></li>
+        <li><span>Website</span><a href="https://devansh-sharma-dev-profile.vercel.app">devansh-sharma-dev-profile</a></li>
+        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/devansh-sharma-a30329202">devansh-sharma</a></li>
+        <li><span>GitHub</span><a href="https://github.com/DevanshSharmaT-T">DevanshSharmaT-T</a></li>
+        <li><span>Résumé</span><a href="Resume/DS-Resume.pdf">DS-Resume.pdf</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="bonus">
+    <div class="card" role="img" aria-label="Developer licence: Devansh Sharma, full stack, issued 2025 by Infotech.Works">
+      <div class="card-inner">
+        <div class="card-kind"><span>Developer licence</span><span>Full stack</span></div>
+        <p class="misreg" data-text="Devansh Sharma">Devansh Sharma</p>
+        <div class="ht"><div class="ht-img"></div></div>
+        <dl>
+          <dt>Issued</dt><dd>2025, Infotech.Works</dd>
+          <dt>Handle</dt><dd>DevanshSharmaT-T</dd>
+          <dt>Speaks</dt><dd>Java, Ruby, TypeScript</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // The plate switch flips the print.
+  const sw = document.querySelector(".plate-switch");
+  sw.addEventListener("click", () => {
+    const on = document.documentElement.classList.toggle("dark");
+    sw.setAttribute("aria-pressed", String(on));
+  });
+  if (location.search.includes("dark")) { document.documentElement.classList.add("dark"); sw.setAttribute("aria-pressed", "true"); }
+
+  // The bonus card leans toward the cursor; the foil and glare follow it.
+  // Eased per frame so it glides instead of snapping. Off for reduced motion.
+  const card = document.querySelector(".card");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const rest = { rx: 5, ry: -14, gx: 30, gy: 20, sx: 0 };
+  const now = { ...rest };
+  let goal = { ...rest };
+  let raf = 0;
+
+  const tick = () => {
+    let moving = false;
+    for (const k in now) {
+      const d = goal[k] - now[k];
+      if (Math.abs(d) > 0.01) { now[k] += d * 0.12; moving = true; } else now[k] = goal[k];
+    }
+    card.style.setProperty("--rx", now.rx.toFixed(2) + "deg");
+    card.style.setProperty("--ry", now.ry.toFixed(2) + "deg");
+    card.style.setProperty("--gx", now.gx.toFixed(1) + "%");
+    card.style.setProperty("--gy", now.gy.toFixed(1) + "%");
+    card.style.setProperty("--sx", now.sx.toFixed(1) + "%");
+    raf = moving ? requestAnimationFrame(tick) : 0;
+  };
+  const go = (g) => { goal = g; if (!raf) raf = requestAnimationFrame(tick); };
+
+  addEventListener("pointermove", (e) => {
+    if (still.matches) return;
+    const r = card.getBoundingClientRect();
+    // -1..1 from the card centre, measured against the viewport so the
+    // card reacts from anywhere on the page.
+    const x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
+    const y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
+    go({ rx: -y * 18, ry: x * 22, gx: 50 + x * 40, gy: 50 + y * 40, sx: -(x + y * 0.4) * 70 });
+  });
+  document.documentElement.addEventListener("pointerleave", () => go({ ...rest }));
+</script>
+</body>
+</html>
