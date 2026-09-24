@@ -10,10 +10,17 @@
 :root {
   --stock-connect: #ffe8ee; --ink-connect: #2d1f24;
 
+  /* Accent set: two plates, each in a light-paper tone (-l, overprinted with
+     multiply) and a dark-paper tone (-d, additive with screen), plus three
+     foil colours for the card sheen. Process is the only accent set. */
+  --a1-l: #00aeef; --a2-l: #ec0000;
+  --a1-d: #ff0040; --a2-d: #005aff;
+  --foil-1:#ff002f; --foil-2: #00e6ff; /*--foil-3: #fff000;*/ --foil-3: #b700ff;
+
   /* Process plates. Light mode overprints subtractive inks (multiply); dark
      mode is the screen-read scan, so the plates turn additive (screen). */
-  --plate-1: #00aeef;
-  --plate-2: #ec008c;
+  --plate-1: var(--a1-l);
+  --plate-2: var(--a2-l);
   --plate-3: #fff200;
   --plate-blend: multiply;
   --ht-tint-blend: lighten;
@@ -34,13 +41,20 @@
 }
 
 :root.dark {
-  --plate-1: rgb(255 0 64);
-  --plate-2: rgb(0 90 255);
+  --plate-1: var(--a1-d);
+  --plate-2: var(--a2-d);
   --plate-3: rgb(0 255 90);
   --plate-blend: screen;
   --ht-tint-blend: darken;
   --ht-group-blend: screen;
 }
+
+/* Alternative stocks: the four kept from the colour review. The picker sets
+   data-stock on <html>; rose is the default. */
+:root[data-stock="mint"]      { --stock-connect: #d9f2e6; --ink-connect: #1a2b23; }
+:root[data-stock="sky"]       { --stock-connect: #dbf0ff; --ink-connect: #1c2833; }
+
+:root[data-stock="ash"]       { --stock-connect: #e9e8e3; --ink-connect: #1e1e1e; }
 
 /* Chapter scope: set --stock/--ink once, everything inside prints with
    --paper/--print, which flip in the negative plate. */
@@ -58,6 +72,10 @@ body {
   color: var(--ink-connect);
 }
 a { color: inherit; }
+.vh {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
 :focus-visible {
   outline: 3px solid var(--plate-2);
   outline-offset: 3px;
@@ -128,9 +146,21 @@ a { color: inherit; }
   mix-blend-mode: var(--ht-tint-blend);
 }
 
-/* Top chrome: theme switch as a plate toggle. */
-.plate-switch {
+/* Top chrome: stock picker and the theme switch as a plate toggle. */
+.chrome {
   position: fixed; top: 18px; right: 22px; z-index: 50;
+  display: flex; align-items: center; gap: 14px;
+}
+.stocks { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; }
+.stocks button {
+  /* Each swatch shows its pair: paper top-left, ink bottom-right. */
+  width: 22px; height: 22px; padding: 0; border-radius: 50%; cursor: pointer;
+  background: linear-gradient(135deg, var(--s) 50%, var(--i) 50%);
+  border: 2px solid var(--ink-connect);
+}
+:root.dark .stocks button { border-color: var(--stock-connect); }
+.stocks button[aria-pressed="true"] { outline: 2px solid var(--plate-2); outline-offset: 2px; }
+.plate-switch {
   display: inline-flex; align-items: center; gap: 0.5em;
   padding: 0.45em 0.8em;
   font: 700 var(--t-cap) / 1 var(--font-text);
@@ -195,9 +225,20 @@ a { color: inherit; }
   /* The bonus card always prints on the opposite plate to its page. */
   --paper: var(--ink); --print: var(--stock);
   --ht-tint-blend: darken; --ht-group-blend: screen; --plate-blend: screen;
-  --plate-1: rgb(255 0 64); --plate-2: rgb(0 90 255);
+  --plate-1: var(--a1-d); --plate-2: var(--a2-d);
   /* Rest pose; the script steers --rx/--ry toward the cursor. */
-  --rx: 5deg; --ry: -14deg; --gx: 30%; --gy: 20%; --sx: 0%;
+  --rx: 5deg; --ry: -14deg; --gx: 30%; --gy: 20%;
+  /* Holo, set from the cursor by the script: --sx/--sy slide the
+     diffraction rainbow, --hx/--hy slide the hologram the other way, --gx/
+     --gy are the light point, --tilt (0 to 1) is how far the card leans. */
+  --sx: 50%; --sy: 50%; --hx: 50%; --hy: 50%; --tilt: 0.15;
+  /* Diffraction spectrum from the three foils, with a magenta and a
+     periwinkle between them (fixed values: Firefox mis-renders repeating
+     gradients that interpolate or color-mix in oklch). It runs red to cyan
+     and back so no stop passes grey. */
+  --spectrum: repeating-linear-gradient(110deg,
+    var(--foil-1) 0%, #e8009f 2%, var(--foil-3) 4%, #5c7dff 6%, var(--foil-2) 8%,
+    #5c7dff 10%, var(--foil-3) 12%, #e8009f 14%, var(--foil-1) 16%);
   position: relative; width: 440px; aspect-ratio: 63 / 88;
   border-radius: 14px; padding: 12px;
   background: var(--paper); color: var(--print);
@@ -209,27 +250,81 @@ a { color: inherit; }
 :root.dark .card {
   --paper: var(--stock); --print: var(--ink);
   --ht-tint-blend: lighten; --ht-group-blend: multiply; --plate-blend: multiply;
-  --plate-1: #00aeef; --plate-2: #ec008c;
+  --plate-1: var(--a1-l); --plate-2: var(--a2-l);
   box-shadow: -14px 18px 0 color-mix(in srgb, var(--stock) 18%, transparent);
 }
-.card::after {
-  /* Foil sheen: the one iridescent surface on the site. The card's tilt
-     slides it across, so it only moves when the card does. */
-  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  background: linear-gradient(112deg, transparent 43%, rgb(255 0 140 / 0.22) 47%, rgb(0 230 255 / 0.22) 50%, rgb(255 240 0 / 0.2) 53%, transparent 57%)
-    calc(50% + var(--sx)) 50% / 300% 100% no-repeat;
-  mix-blend-mode: screen;
+/* ── Holo: a licence security hologram ─────────────────────────────
+   Four layers, quiet to loud. Diffraction turns the light print iridescent;
+   the ink tint makes the dark paper read as metal; the hologram is a
+   guilloche that only lights near the light point; glare sits on top. All
+   of it strengthens with --tilt, the way foil only flares at an angle, and
+   it all but vanishes at rest so the photo reads as it is. */
+.card::before, .card::after, .card-holo, .card-glare {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border-radius: inherit;
 }
 .card::before {
-  /* Glare: a soft hotspot that sits where the light hits, opposite the tilt. */
-  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
-  background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / 0.28), transparent 45%);
-  mix-blend-mode: overlay;
+  /* Diffraction: dodged, so only light pixels (halftone dots, the name and
+     details) catch the rainbow, like ink printed on foil. */
+  z-index: 3;
+  background: var(--spectrum) var(--sx) var(--sy) / 400% 400%;
+  mix-blend-mode: color-dodge;
+  /* Darkened first, as the Pokémon cards do: dodging full-strength colour
+     floods everything, while a dim spectrum only doubles what is already
+     light and leaves the ink nearly as it was. */
+  filter: brightness(0.42) saturate(1.5);
+  opacity: calc(var(--tilt) * 0.7 - 0.04);
 }
+.card::after {
+  /* Ink tint: the same rainbow screened faintly over the dark ink. */
+  z-index: 4;
+  background: var(--spectrum) var(--sx) var(--sy) / 400% 400%;
+  mix-blend-mode: screen;
+  opacity: calc(var(--tilt) * 0.12);
+}
+.card-holo {
+  /* Security hologram: the corrupt skull from the postcard stamp as one
+     centred emblem. holo-skull.webp is a cut-out (white, with the skull's
+     linework in the alpha channel), used as a mask over the spectrum, which
+     slides the opposite way to the diffraction. A second mask keeps it to a
+     pool of light around the cursor. Being a cut-out, it reads the same on
+     the dark card and the light one. */
+  z-index: 5;
+  background: var(--spectrum) var(--hx) var(--hy) / 300% 300%;
+  -webkit-mask-image:
+    url("assets/holo-skull.webp"),
+    radial-gradient(circle at var(--gx) var(--gy), #000 0%, rgb(0 0 0 / 0.8) 35%, rgb(0 0 0 / 0.3) 65%, transparent 90%);
+  -webkit-mask-size: auto 94%, 100% 100%;
+  -webkit-mask-position: 50% 50%, 0 0;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-image:
+    url("assets/holo-skull.webp"),
+    radial-gradient(circle at var(--gx) var(--gy), #000 0%, rgb(0 0 0 / 0.8) 35%, rgb(0 0 0 / 0.3) 65%, transparent 90%);
+  mask-size: auto 94%, 100% 100%;
+  mask-position: 50% 50%, 0 0;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+  mix-blend-mode: screen;
+  opacity: calc(var(--tilt) * 0.6 - 0.03);
+}
+.card-glare {
+  /* Glare: the light itself, a soft hotspot at the cursor. */
+  z-index: 6;
+  background: radial-gradient(farthest-corner circle at var(--gx) var(--gy), rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0.15) 25%, rgb(0 0 0 / 0.3) 90%);
+  mix-blend-mode: overlay;
+  opacity: calc(0.3 + var(--tilt) * 0.5);
+}
+/* On the negative plate the card is light paper: dodge and screen have
+   nothing left to brighten, so the foil prints as a tint instead. */
+:root.dark .card::before { mix-blend-mode: multiply; filter: saturate(1.1); opacity: calc(var(--tilt) * 0.32 - 0.02); }
+:root.dark .card::after { opacity: 0; }
+:root.dark .card-holo { mix-blend-mode: multiply; filter: saturate(1.2); opacity: calc(var(--tilt) * 0.85 - 0.04); }
 .card-inner { position: relative; height: 100%; border: 2px solid var(--print); border-radius: 8px; padding: 14px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; }
 .card-kind { display: flex; justify-content: space-between; font: 700 0.75rem / 1 var(--font-text); }
 .card .misreg { font: 400 2.1rem / 0.95 var(--font-display); --mr: 2.5px; margin: 0; white-space: nowrap; }
-.card .ht { position: relative; border: 2px solid var(--print); --img: url("assets/Profile_Photo.png"); --pos: 50% 90%; --size: 100% auto; --cell: 5px; --lift: 1.4; }
+/* The photo prints as it is, in colour: no halftone. Same framing as before. */
+.card-photo { border: 2px solid var(--print); background: url("assets/profile-card.webp") 50% 90% / 100% auto no-repeat; }
 .card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 0.8125rem; line-height: 1.3; }
 .card dt { font-weight: 700; }
 .card dd { margin: 0; }
@@ -238,7 +333,10 @@ a { color: inherit; }
 @media (max-width: 767px) {
   :root { --t-1: 3rem; --t-2: 2.25rem; --t-3: 1.75rem; --t-4: 1.25rem; }
   .page { padding: 64px 20px 64px; }
-  .plate-switch { top: 12px; right: 12px; padding: 0.55em; }
+  .chrome { top: 12px; right: 12px; gap: 10px; }
+  .chrome { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 24px); }
+  .stocks { gap: 5px; }
+  .plate-switch { padding: 0.55em; }
   .plate-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .contact { grid-template-columns: 1fr; gap: 48px; }
   .postcard { padding: 16px; transform: rotate(-1.2deg); aspect-ratio: auto; gap: 12px; }

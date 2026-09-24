@@ -13,7 +13,16 @@
 </head>
 <body>
 
-<button class="plate-switch" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Negative print</span></button>
+<div class="chrome">
+  <fieldset class="stocks">
+    <legend class="vh">Paper stock</legend>
+    <button type="button" data-stock="rose" aria-label="Rose" aria-pressed="true" style="--s: #ffe8ee; --i: #2d1f24"></button>
+    <button type="button" data-stock="mint" aria-label="Mint" aria-pressed="false" style="--s: #d9f2e6; --i: #1a2b23"></button>
+    <button type="button" data-stock="sky" aria-label="Sky" aria-pressed="false" style="--s: #dbf0ff; --i: #1c2833"></button>
+    <button type="button" data-stock="ash" aria-label="Ash" aria-pressed="false" style="--s: #e9e8e3; --i: #1e1e1e"></button>
+  </fieldset>
+  <button class="plate-switch" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Negative print</span></button>
+</div>
 
 <!-- Contact: the reader postcard, with the bonus card tucked in. -->
 <main class="page ch-connect contact" id="contact" aria-labelledby="contact-h">
@@ -35,10 +44,12 @@
   </div>
   <div class="bonus">
     <div class="card" role="img" aria-label="Developer licence: Devansh Sharma, full stack, issued 2025 by Infotech.Works">
+      <span class="card-holo" aria-hidden="true"></span>
+      <span class="card-glare" aria-hidden="true"></span>
       <div class="card-inner">
         <div class="card-kind"><span>Developer licence</span><span>Full stack</span></div>
         <p class="misreg" data-text="Devansh Sharma">Devansh Sharma</p>
-        <div class="ht"><div class="ht-img"></div></div>
+        <div class="card-photo"></div>
         <dl>
           <dt>Issued</dt><dd>2025, Infotech.Works</dd>
           <dt>Handle</dt><dd>DevanshSharmaT-T</dd>
@@ -58,26 +69,43 @@
   });
   if (location.search.includes("dark")) { document.documentElement.classList.add("dark"); sw.setAttribute("aria-pressed", "true"); }
 
-  // The bonus card leans toward the cursor; the foil and glare follow it.
-  // Eased per frame so it glides instead of snapping. Off for reduced motion.
+  // The stock picker sets one attribute on <html> and remembers the choice.
+  // The first swatch is the default.
+  const picker = (key) => {
+    const swatches = [...document.querySelectorAll(`[data-${key}]`)].filter((b) => b.tagName === "BUTTON");
+    const fallback = swatches[0].dataset[key];
+    const set = (name) => {
+      if (!swatches.some((b) => b.dataset[key] === name)) name = fallback;
+      if (name === fallback) delete document.documentElement.dataset[key];
+      else document.documentElement.dataset[key] = name;
+      swatches.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[key] === name)));
+      try { localStorage.setItem(key, name); } catch {}
+    };
+    swatches.forEach((b) => b.addEventListener("click", () => set(b.dataset[key])));
+    let saved = null;
+    try { saved = localStorage.getItem(key); } catch {}
+    set(new URLSearchParams(location.search).get(key) ?? saved ?? fallback);
+  };
+  picker("stock");
+
+  // The bonus card leans toward the cursor and its hologram answers the
+  // light. Eased per frame so it glides instead of snapping. Off for
+  // reduced motion.
   const card = document.querySelector(".card");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const rest = { rx: 5, ry: -14, gx: 30, gy: 20, sx: 0 };
+  const rest = { rx: 5, ry: -14, gx: 30, gy: 20, sx: 50, sy: 50, hx: 50, hy: 50, tilt: 15 };
   const now = { ...rest };
   let goal = { ...rest };
   let raf = 0;
+  const unit = (k, v) => k === "tilt" ? (v / 100).toFixed(3) : v.toFixed(2) + (k[0] === "r" ? "deg" : "%");
 
   const tick = () => {
     let moving = false;
     for (const k in now) {
       const d = goal[k] - now[k];
       if (Math.abs(d) > 0.01) { now[k] += d * 0.12; moving = true; } else now[k] = goal[k];
+      card.style.setProperty("--" + k, unit(k, now[k]));
     }
-    card.style.setProperty("--rx", now.rx.toFixed(2) + "deg");
-    card.style.setProperty("--ry", now.ry.toFixed(2) + "deg");
-    card.style.setProperty("--gx", now.gx.toFixed(1) + "%");
-    card.style.setProperty("--gy", now.gy.toFixed(1) + "%");
-    card.style.setProperty("--sx", now.sx.toFixed(1) + "%");
     raf = moving ? requestAnimationFrame(tick) : 0;
   };
   const go = (g) => { goal = g; if (!raf) raf = requestAnimationFrame(tick); };
@@ -89,7 +117,14 @@
     // card reacts from anywhere on the page.
     const x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
     const y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
-    go({ rx: -y * 18, ry: x * 22, gx: 50 + x * 40, gy: 50 + y * 40, sx: -(x + y * 0.4) * 70 });
+    // The rainbow slides against the cursor and fast, so a small lean sweeps
+    // several colours; the hologram slides with it, slower, so the two
+    // layers shift against each other.
+    go({
+      rx: -y * 18, ry: x * 22, gx: 50 + x * 50, gy: 50 + y * 50,
+      sx: 50 - x * 45, sy: 50 - y * 60, hx: 50 + x * 25, hy: 50 + y * 30,
+      tilt: Math.min(1, Math.hypot(x, y)) * 100,
+    });
   });
   document.documentElement.addEventListener("pointerleave", () => go({ ...rest }));
 </script>
