@@ -218,7 +218,7 @@ a { color: inherit; }
 }
 .address span { font: 700 var(--t-cap) / 1 var(--font-text); }
 .address a { font: 400 1.25rem / 1.2 var(--font-display); text-decoration: none; overflow-wrap: anywhere; }
-.address a:hover, .address a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.address a:hover, .address a:focus-visible { text-decoration: underline; text-decoration-color: var(--plate-2); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .bonus { display: grid; justify-items: center; }
 
 .card {
