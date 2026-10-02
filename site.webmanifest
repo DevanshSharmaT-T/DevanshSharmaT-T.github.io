@@ -1,0 +1,15 @@
+{
+  "name": "Devansh Sharma: contact",
+  "short_name": "Devansh Sharma",
+  "description": "Contact Devansh Sharma, full stack developer at Infotech.Works: email, website, GitHub, LinkedIn and résumé.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffe8ee",
+  "theme_color": "#2d1f24",
+  "icons": [
+    { "src": "/assets/favicon-16.png", "sizes": "16x16", "type": "image/png" },
+    { "src": "/assets/favicon-32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "/assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
