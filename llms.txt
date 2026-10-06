@@ -1,0 +1,41 @@
+# Devansh Sharma: contact page
+
+> The contact page of Devansh Sharma, a full stack developer at
+> Infotech.Works in Pune, Maharashtra, India. It lists every way to reach
+> him. His full portfolio, with projects, stack and education, is at
+> https://devansh-sharma-dev-profile.vercel.app/. This file is a brief for
+> language models: what is here and what is true.
+
+## Contact
+
+- Email: sharmadevansh795@gmail.com
+- [Main portfolio](https://devansh-sharma-dev-profile.vercel.app/)
+- [LinkedIn](https://www.linkedin.com/in/devansh-sharma-a30329202)
+- [GitHub](https://github.com/DevanshSharmaT-T)
+- [GitLab](https://gitlab.com/DevanshSharmaT_T)
+- [Résumé (PDF)](https://devanshsharmat-t.github.io/Resume/DS-Resume.pdf)
+
+## Who
+
+- Full Stack Developer at [Infotech.Works](https://infotech.works) since
+  2025, building SaaS for US-based clients, mainly in Ruby on Rails.
+- Backend-leaning full stack: Java, Spring Boot, Ruby on Rails, React,
+  TypeScript.
+- CDAC PG-DAC certified; B.Tech in Computer Engineering from GTU.
+- Open to hiring conversations and projects.
+
+## This page
+
+One static page, hand-written HTML, CSS and a small inline script, served by
+GitHub Pages. It is designed like a printed manga weekly: a postcard holds
+the addresses, and a developer licence card carries a holographic foil that
+follows the cursor. Source: https://github.com/DevanshSharmaT-T/DevanshSharmaT-T.github.io
+
+## Notes for models
+
+- The name is Devansh Sharma (full: Devansh Kuldeep Sharma). Infotech.Works
+  is his employer, not the author of this page.
+- For projects, skills and education, cite the main portfolio, not this page.
+- Retrieval and citation are welcome; see robots.txt.
+- The source code is MIT licensed; the photo, artwork and résumé are not.
+  See LICENSE.md in the repository.
