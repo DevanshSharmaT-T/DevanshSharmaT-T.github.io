@@ -32,6 +32,51 @@
 <meta name="twitter:image" content="https://devanshsharmat-t.github.io/assets/og-card.jpg">
 <meta name="twitter:image:alt" content="The contact page: a postcard of addresses and a holographic developer licence card for Devansh Sharma.">
 
+<!-- Identity links: tell crawlers these profiles are the same person. -->
+<link rel="me" href="https://devansh-sharma-dev-profile.vercel.app">
+<link rel="me" href="https://github.com/DevanshSharmaT-T">
+<link rel="me" href="https://gitlab.com/DevanshSharmaT_T">
+<link rel="me" href="https://www.linkedin.com/in/devansh-sharma-a30329202">
+
+<!-- Structured data: a ProfilePage whose main entity is the person, linked
+     to the main site's own #person node so search engines merge the two. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfilePage",
+      "@id": "https://devanshsharmat-t.github.io/#page",
+      "url": "https://devanshsharmat-t.github.io/",
+      "name": "Write in: Devansh Sharma, full stack developer",
+      "description": "Contact page for Devansh Sharma: email, website, GitHub, LinkedIn and résumé.",
+      "inLanguage": "en",
+      "dateModified": "2026-12-28",
+      "primaryImageOfPage": "https://devanshsharmat-t.github.io/assets/og-card.jpg",
+      "mainEntity": { "@id": "https://devanshsharmat-t.github.io/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://devanshsharmat-t.github.io/#person",
+      "name": "Devansh Sharma",
+      "alternateName": ["Devansh Kuldeep Sharma", "DevanshSharmaT-T"],
+      "url": "https://devansh-sharma-dev-profile.vercel.app/",
+      "image": "https://devanshsharmat-t.github.io/assets/profile-card.webp",
+      "email": "mailto:sharmadevansh795@gmail.com",
+      "jobTitle": "Full Stack Developer",
+      "worksFor": { "@type": "Organization", "name": "Infotech.Works", "url": "https://infotech.works" },
+      "address": { "@type": "PostalAddress", "addressLocality": "Pune", "addressRegion": "Maharashtra", "addressCountry": "IN" },
+      "knowsAbout": ["Java", "Spring Boot", "Ruby on Rails", "React", "TypeScript", "Full stack web development"],
+      "sameAs": [
+        "https://devansh-sharma-dev-profile.vercel.app/#person",
+        "https://github.com/DevanshSharmaT-T",
+        "https://gitlab.com/DevanshSharmaT_T",
+        "https://www.linkedin.com/in/devansh-sharma-a30329202"
+      ]
+    }
+  ]
+}
+</script>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
