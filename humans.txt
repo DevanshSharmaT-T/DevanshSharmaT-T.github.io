@@ -1,0 +1,21 @@
+/* TEAM */
+  Developer: Devansh Sharma
+  Role: Full Stack Developer
+  Contact: sharmadevansh795 [at] gmail.com
+  From: Pune, Maharashtra, India
+  Portfolio: https://devansh-sharma-dev-profile.vercel.app
+  GitHub: https://github.com/DevanshSharmaT-T
+  GitLab: https://gitlab.com/DevanshSharmaT_T
+  LinkedIn: https://www.linkedin.com/in/devansh-sharma-a30329202
+
+/* SITE */
+  Last update: 2026/12/28
+  Language: English
+  Standards: HTML, CSS, JavaScript (no framework, no build step)
+  Fonts: Dela Gothic One, BIZ UDPGothic
+  Tools: Bun (local preview server)
+  Hosting: GitHub Pages
+
+/* THANKS */
+  Simon Goellner (simeydotme), for Pokemon Cards CSS, which the card's
+  holographic foil is adapted from.
