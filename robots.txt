@@ -1,0 +1,55 @@
+# robots.txt for https://devanshsharmat-t.github.io/
+#
+# This is a contact page: being found is the whole point. Search, AI
+# retrieval and AI training are all allowed, in three named groups so that a
+# Disallow added to the wildcard later can never take one of them down by
+# accident. The main portfolio's robots.txt makes the same choices.
+
+# 1. Search indexes
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+# 2. AI retrieval: fetches live to answer a question, and cites the page
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+# 3. AI training: no citation, but puts the page's facts in the model
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+# Everyone else. The 404 page is a real file, kept out of the index.
+User-agent: *
+Allow: /
+Disallow: /404.html
+
+Sitemap: https://devanshsharmat-t.github.io/sitemap.xml
