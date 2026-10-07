@@ -9,7 +9,9 @@ const server = Bun.serve({
     if (path.endsWith("/")) path += "index.html";
     if (path.includes("..")) return new Response("Bad request", { status: 400 });
     const file = Bun.file(root + path);
-    return (await file.exists()) ? new Response(file) : new Response("Not found", { status: 404 });
+    if (await file.exists()) return new Response(file);
+    // Like GitHub Pages: any missing path gets the site's own 404 page.
+    return new Response(Bun.file(root + "/404.html"), { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });
   },
 });
 
